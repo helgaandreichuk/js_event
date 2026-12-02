@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объекты браузера и события в JavaScript</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}:root{--blue:#2196f3;--deep:#0d47a1;--ink:#17324f;--pale:#eaf6ff}body{font-family:"Segoe UI",Tahoma,sans-serif;background:#dceeff;color:var(--ink);height:100vh;overflow:hidden}.presentation-container{height:100%;width:100%;overflow:hidden;position:relative}.slides{display:flex;height:100%;transition:transform .5s ease-in-out}.slide{min-width:100%;height:100%;padding:2.4rem 3.5rem;background:linear-gradient(135deg,#eaf6ff,#cfe8ff,#e3f2fd);overflow-y:auto}.slide-content{max-width:1250px;min-height:80%;margin:auto;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:30px;padding:2.1rem 2.5rem;box-shadow:0 25px 45px rgba(23,78,133,.15);border:1px solid #fff}h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.12;text-align:center;background:linear-gradient(135deg,#0d47a1,#42a5f5);-webkit-background-clip:text;background-clip:text;color:transparent;margin:1rem 0 1.2rem}h2{font-size:clamp(1.5rem,2.7vw,2.25rem);color:var(--deep);border-left:6px solid var(--blue);padding-left:16px;margin:0 0 1.2rem}h3{font-size:1.25rem;color:#0d47a1;margin:0 0 .7rem}p,li{font-size:1.04rem;line-height:1.52;color:var(--ink);margin-bottom:.55rem}ul,ol{padding-left:1.5rem;margin:.5rem 0 1rem}a{color:#075ca5}code{font-family:Consolas,monospace;background:#e4f2ff;color:#084579;padding:.12rem .35rem;border-radius:6px}pre{white-space:pre-wrap;overflow:auto;background:#fff;border-left:4px solid var(--blue);padding:1rem;border-radius:14px;font:.84rem/1.5 Consolas,monospace;color:#12314f;margin:.7rem 0}.badges{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0}.badge-pill{background:#2196f3;color:white;padding:.35rem .85rem;border-radius:30px;font-size:.88rem}.sub{text-align:center;font-size:1.2rem;color:#43617f}.task-card,.info-card{background:rgba(33,150,243,.08);border:1px solid rgba(33,150,243,.3);border-radius:20px;padding:1.2rem;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.visual{background:#f2f8ff;border:1px solid #c9e2f8;border-radius:18px;padding:1rem;overflow:hidden;margin:1rem 0}.visual-title{font-size:.9rem;font-weight:700;color:#315b80;margin-bottom:.6rem}.diagram-img{display:block;width:100%;height:auto;border-radius:12px}.note{background:#fff8e1;border-left:4px solid #ffb300;padding:.8rem 1rem;border-radius:10px;margin:.8rem 0}.answer-box{display:none;background:#eef7ff;border:1px solid #b8daf5;border-radius:14px;padding:1rem;margin-top:.7rem}.answer-box.visible{display:block}.answer-btn,.nav-btn,.all-btn{border:0;cursor:pointer;border-radius:30px;padding:.65rem 1rem;font-weight:700}.answer-btn{background:#2196f3;color:#fff}.nav-controls{position:fixed;right:22px;bottom:20px;display:flex;gap:10px;z-index:10}.nav-btn{background:#2196f3;color:#fff;font-size:1rem;box-shadow:0 4px 12px #174e8533}.all-btn{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#ef5350;color:white;z-index:10}.counter{position:fixed;left:22px;bottom:22px;background:#ffffffdf;padding:.55rem 1rem;border-radius:25px;z-index:10;font-size:.9rem}.counter input{width:48px;border:0;border-bottom:1px dashed #5686b2;text-align:center;font:inherit;background:transparent;color:var(--ink)}table{width:100%;border-collapse:collapse;background:#fff;margin:.8rem 0;border-radius:12px;overflow:hidden}th,td{border:1px solid #c8e1f6;padding:.6rem;text-align:left;font-size:.9rem;vertical-align:top}th{background:#2196f3;color:white}.checklist{list-style:none;padding-left:.2rem}.task-instructions{background:#f0f8ff;border:1px solid #b8daf5;border-radius:16px;padding:1.2rem}.source-note{font-size:.88rem;color:#58738d;margin-top:1rem}
+
+pre code{background:transparent;padding:0;color:inherit}
+.code-caption{font-size:.84rem;font-weight:700;color:#315b80;margin:.7rem 0 .25rem}
+.note{line-height:1.5}
+.flow-steps,.project-flow{display:flex;gap:.7rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:1.1rem}
+.flow-steps div,.project-flow div{background:#fff;border:2px solid #90caf9;border-radius:13px;padding:.8rem 1rem;text-align:center;min-width:130px}
+.project-flow small{display:block;color:#56738e;margin-bottom:.3rem}
+.browser-mock{background:#fff;border:1px solid #b8daf5;border-radius:14px;overflow:hidden;box-shadow:0 6px 16px rgba(23,78,133,.08);margin:.6rem 0}
+.browser-bar{background:#e4f2ff;padding:.45rem .8rem;font-size:.82rem;color:#315b80;display:flex;align-items:center;gap:.45rem;border-bottom:1px solid #c8e1f6}
+.browser-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#90caf9}
+.browser-body{padding:1rem;font-size:.98rem;color:#12263f}
+.demo-btn{background:#2196f3;color:#fff;border:0;border-radius:8px;padding:.4rem .85rem;font-weight:600;cursor:pointer;margin-right:.4rem;font-size:.9rem}
+.demo-btn:hover{background:#0d47a1}
+.demo-input{border:1px solid #90caf9;border-radius:8px;padding:.38rem .65rem;font-size:.92rem;margin:.25rem 0}
+@media(max-width:750px){.slide{padding:1rem}.slide-content{padding:1.2rem;border-radius:20px}.grid{grid-template-columns:1fr}p,li{font-size:.98rem}pre{font-size:.73rem}.all-btn{bottom:76px;font-size:.75rem}.nav-controls{right:10px;bottom:10px}.nav-btn{padding:.55rem .75rem}.counter{left:10px;bottom:12px}}
+</style>
+</head>
+<body>
+<div class="presentation-container">
+<div class="slides" id="slides"></div>
+<div class="counter">Слайд <input id="slideNum" type="number" min="1" value="1"> / <span id="total"></span></div>
+<button class="all-btn" id="allAnswers">🔓 Показать все подсказки</button>
+<div class="nav-controls"><button class="nav-btn" id="prev">◀ Назад</button><button class="nav-btn" id="next">Вперёд ▶</button></div>
+</div>
+<script>
+const slides = [
+  {
+    "kind": "title",
+    "title": "Объекты и события в JavaScript",
+    "body": "Объекты браузера (BOM и DOM) • обработчики событий • работа с формами • живые примеры и практика",
+    "tags": ["window и document", "События мыши и страницы", "Формы и input", "Интерактивные примеры", "Практические задачи"]
+  },
+  {
+    "kind": "content",
+    "title": "Объекты браузера (BOM и DOM)",
+    "body": `<p>В сценариях JavaScript используются встроенные объекты браузера, с помощью которых можно управлять окном браузера и элементами веб-страницы.</p>
+    <div class="visual">
+      <div class="visual-title">Иерархия объектов браузера</div>
+      <div class="project-flow">
+        <div><b>window</b><small>Глобальный контекст окна</small></div>
+        <span>→</span>
+        <div><b>document</b><small>Загруженная HTML-страница</small></div>
+        <div><b>navigator</b><small>Данные о браузере</small></div>
+        <div><b>location</b><small>Адресная строка (URL)</small></div>
+        <div><b>screen</b><small>Параметры экрана</small></div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Объект</th><th>Назначение</th></tr>
+      <tr><td><code>window</code></td><td>Представляет глобальный контекст и позволяет работать с атрибутами и методами окна браузера.</td></tr>
+      <tr><td><code>document</code></td><td>Загруженная веб-страница со своей структурой элементов (DOM).</td></tr>
+      <tr><td><code>navigator</code></td><td>Информационный объект с данными о браузере и системе пользователя.</td></tr>
+      <tr><td><code>location</code></td><td>Отвечает за адресную строку браузера и позволяет получить или изменить текущий URL.</td></tr>
+      <tr><td><code>screen</code></td><td>Предоставляет информацию о размерах и параметрах экрана пользователя.</td></tr>
+    </table>`
+  },
+  {
+    "kind": "content",
+    "title": "Объект document: создание и добавление элементов",
+    "body": `<p>Создавать или изменять содержимое веб-страницы можно с помощью методов объекта <code>document</code>.</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">JavaScript (script.js)</div>
+        <pre><code>// 1. Создание нового элемента
+const div = document.createElement('div');
+
+// 2. Добавление текстового содержимого
+div.innerText = 'Hello, world!';
+
+// 3. Размещение блока в теле документа
+document.body.appendChild(div);</code></pre>
+      </div>
+      <div>
+        <div class="code-caption">Результат в HTML-документе</div>
+        <pre><code>&lt;body&gt;
+  &lt;div&gt;Hello, world!&lt;/div&gt;
+&lt;/body&gt;</code></pre>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Окно браузера</div>
+          <div class="browser-body">Hello, world!</div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><strong>Важно:</strong> <code>createElement()</code> создаёт элемент в памяти. Чтобы он появился на странице, его нужно добавить через <code>appendChild()</code> или <code>append()</code>.</div>`
+  },
+  {
+    "kind": "content",
+    "title": "Объекты и события: как страница реагирует",
+    "body": `<p>Каждый элемент на странице (текст, рисунок, кнопка, блок) — это объект со своими свойствами, которые скрипт может читать и изменять.</p>
+    <div class="visual">
+      <div class="visual-title">Схема реакции на событие</div>
+      <div class="flow-steps">
+        <div><b>Действие пользователя</b><br><small>клик, ввод, наведение</small></div>
+        <b>→</b>
+        <div><b>Событие (Event)</b><br><small>click, mouseover, change</small></div>
+        <b>→</b>
+        <div><b>Обработчик</b><br><small>выполняет JS-код</small></div>
+        <b>→</b>
+        <div><b>Обновление страницы</b><br><small>меняются свойства объекта</small></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="info-card"><h3>События мыши</h3><p><code>click</code>, <code>dblclick</code>, <code>mousedown</code>, <code>mousemove</code>, <code>mouseover</code>, <code>mouseout</code></p></div>
+      <div class="info-card"><h3>События клавиатуры</h3><p><code>keydown</code>, <code>keyup</code>, <code>keypress</code></p></div>
+      <div class="info-card"><h3>События элементов ввода</h3><p><code>focus</code>, <code>blur</code>, <code>change</code>, <code>submit</code>, <code>select</code></p></div>
+      <div class="info-card"><h3>События страницы</h3><p><code>load</code>, <code>unload</code>, <code>resize</code>, <code>error</code></p></div>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "События мыши и обработчики событий",
+    "body": `<p>У веб-элементов есть специальные атрибуты — обработчики событий, в которые можно добавить JavaScript-код, либо назначить обработчик через <code>addEventListener()</code>.</p>
+    <div class="code-caption">Синтаксис атрибута-обработчика</div>
+    <pre><code>&lt;элемент событие="код JS"&gt;</code></pre>
+    <table>
+      <tr><th>Событие</th><th>Когда возникает</th></tr>
+      <tr><td><code>onclick</code></td><td>Пользователь кликает мышью по объекту.</td></tr>
+      <tr><td><code>ondblclick</code></td><td>Двойной щелчок мышью по объекту.</td></tr>
+      <tr><td><code>onmousemove</code></td><td>Указатель мыши перемещается над объектом.</td></tr>
+      <tr><td><code>onmouseover</code> / <code>onmouseout</code></td><td>Курсор наведён на объект / покинул границы объекта.</td></tr>
+    </table>
+    <div class="note"><strong>Ключевое слово <code>this</code>:</strong> внутри встроенного обработчика <code>this</code> указывает на сам HTML-объект, для которого произошло событие.</div>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 1: реакция на наведение мыши (onmouseover / onmouseout)",
+    "body": `<p>События <code>onmouseover</code> и <code>onmouseout</code> позволяют менять свойства элемента при наведении курсора и возвращать их обратно при уходе мыши.</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">HTML с обработчиками</div>
+        <pre><code>&lt;body&gt;
+  &lt;img src="cat_1.jpg"
+       onmouseover="this.src='cat.jpg'"
+       onmouseout="this.src='cat_1.jpg'"&gt;
+&lt;/body&gt;</code></pre>
+        <p>Здесь <code>this.src</code> меняет путь к изображению прямо у текущей картинки.</p>
+      </div>
+      <div>
+        <div class="code-caption">Интерактивная демонстрация</div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Наведите курсор на карточку</div>
+          <div class="browser-body" style="text-align:center">
+            <div style="padding:1.2rem;border-radius:12px;background:#e3f2fd;border:2px solid #90caf9;transition:.2s;cursor:pointer"
+                 onmouseover="this.style.background='#fff8e1';this.style.borderColor='#ffb300';this.innerHTML='<b>cat.jpg</b> — курсор над объектом (onmouseover)'"
+                 onmouseout="this.style.background='#e3f2fd';this.style.borderColor='#90caf9';this.innerHTML='<b>cat_1.jpg</b> — обычное состояние (onmouseout)'">
+              <b>cat_1.jpg</b> — обычное состояние (onmouseout)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 2: изменение цвета текста (getElementById)",
+    "body": `<p>Метод <code>document.getElementById("id")</code> возвращает ссылку на элемент по его идентификатору, после чего можно менять его свойства, например <code>style.color</code>.</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">Код HTML + JavaScript</div>
+        <pre><code>&lt;script&gt;
+function ch_Clr(newColor) {
+  let m = document.getElementById("z1");
+  m.style.color = newColor;
+}
+&lt;/script&gt;
+
+&lt;body&gt;
+  &lt;h1 id="z1"&gt;Я меняю цвет&lt;/h1&gt;
+  &lt;button onclick="ch_Clr('blue')"&gt;Синий&lt;/button&gt;
+  &lt;button onclick="ch_Clr('red')"&gt;Красный&lt;/button&gt;
+&lt;/body&gt;</code></pre>
+      </div>
+      <div>
+        <div class="code-caption">Живой результат в браузере</div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Использование getElementById</div>
+          <div class="browser-body">
+            <div id="demoHeadingColor" style="font-size:1.7rem;font-weight:700;margin-bottom:.9rem;color:#12263f">Я меняю цвет</div>
+            <button class="demo-btn" onclick="document.getElementById('demoHeadingColor').style.color='#0d47a1'">Синий</button>
+            <button class="demo-btn" style="background:#e53935" onclick="document.getElementById('demoHeadingColor').style.color='#c62828'">Красный</button>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "События тега <body> и справочники событий",
+    "body": `<p>У самого документа и окна браузера есть события жизненного цикла страницы:</p>
+    <table>
+      <tr><th>Атрибут</th><th>Когда генерируется</th><th>Пример записи</th></tr>
+      <tr><td><code>onresize</code></td><td>При изменении размеров окна браузера</td><td><code>&lt;body onresize="func()"&gt;</code></td></tr>
+      <tr><td><code>onload</code></td><td>Когда страница и её ресурсы полностью загружены</td><td><code>&lt;body onload="func()"&gt;</code></td></tr>
+      <tr><td><code>onunload</code></td><td>При закрытии или уходе со страницы</td><td><code>&lt;body onunload="func()"&gt;</code></td></tr>
+    </table>
+    <div class="info-card">
+      <h3>Полезные материалы по событиям</h3>
+      <ul>
+        <li>Современный учебник JavaScript: <code>learn.javascript.ru/introduction-browser-events</code></li>
+        <li>Справочник атрибутов событий HTML: <code>htmlbook.ru/html/attr/event</code></li>
+      </ul>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "Формы и элементы ввода (<input>)",
+    "body": `<p>Формы позволяют пользователю вводить данные, которые затем обрабатываются в JavaScript для обновления интерфейса или отправки на сервер.</p>
+    <p>Основной атрибут тега <code>&lt;input&gt;</code>, определяющий вид элемента, — <code>type</code>:</p>
+    <table>
+      <tr><th>Элемент формы</th><th>HTML-код</th><th>Назначение</th></tr>
+      <tr><td>Текстовое поле</td><td><code>&lt;input type="text" size="40"&gt;</code></td><td>Ввод однострочного текста</td></tr>
+      <tr><td>Кнопка</td><td><code>&lt;input type="button" value="Нажать"&gt;</code></td><td>Запуск действия по клику</td></tr>
+      <tr><td>Переключатели</td><td><code>&lt;input type="radio" name="group"&gt;</code></td><td>Выбор одного варианта из группы</td></tr>
+      <tr><td>Флажки</td><td><code>&lt;input type="checkbox"&gt;</code></td><td>Включение или отключение опции</td></tr>
+    </table>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 3: события элементов формы (checkbox и button)",
+    "body": `<p>К элементам формы можно обращаться по именам (<code>document.имяФормы.имяПоля</code>) или через <code>getElementById()</code> / <code>querySelector()</code>.</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">HTML-код формы</div>
+        <pre><code>&lt;body&gt;
+  &lt;form name="flag"&gt;
+    Флажок
+    &lt;input type="checkbox" name="check"&gt;
+    &lt;p&gt;Состояние флажка можно&lt;br&gt;
+    изменить и этой кнопкой&lt;/p&gt;
+    &lt;input type="button"
+           value="Смена состояния"
+           onclick="document.flag.check.click()"&gt;
+  &lt;/form&gt;
+&lt;/body&gt;</code></pre>
+      </div>
+      <div>
+        <div class="code-caption">Живой пример</div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Флажок</div>
+          <div class="browser-body">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+              Флажок <input type="checkbox" id="demoFlagCheck">
+            </label>
+            <p style="margin:.7rem 0">Состояние флажка можно изменить и этой кнопкой</p>
+            <button class="demo-btn" onclick="document.getElementById('demoFlagCheck').click()">Смена состояния</button>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 4: проверка ответа в текстовом поле",
+    "body": `<p>Значение, введённое пользователем в текстовое поле <code>&lt;input type="text"&gt;</code>, хранится в свойстве <code>value</code>.</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">Код проверки ответа</div>
+        <pre><code>&lt;script&gt;
+function check() {
+  if (calc.answer.value === "113") {
+    alert("Правильно!");
+  } else {
+    alert("Неправильно!");
+  }
+}
+&lt;/script&gt;
+
+&lt;form name="calc"&gt;
+  &lt;p&gt;Сколько будет 97 + 16?&lt;/p&gt;
+  &lt;input type="text" name="answer"&gt;
+  &lt;input type="button" value="Готово" onclick="check()"&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div>
+        <div class="code-caption">Живой пример</div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Проверка ответа</div>
+          <div class="browser-body">
+            <p>Сколько будет 97 + 16?</p>
+            <input class="demo-input" type="text" id="demoCalcInput" placeholder="Введите ответ">
+            <button class="demo-btn" onclick="const r=document.getElementById('demoCalcRes'); r.textContent = document.getElementById('demoCalcInput').value.trim()==='113' ? '✅ Правильно!' : '❌ Неправильно!'">Готово</button>
+            <p id="demoCalcRes" style="margin-top:.6rem;font-weight:700"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><strong>Обратите внимание:</strong> свойство <code>value</code> у <code>&lt;input&gt;</code> всегда возвращает <strong>строку</strong> (<code>"113"</code>), поэтому без преобразования через <code>Number()</code> его сравнивают со строкой.</div>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 5: вычисление факториала и вывод в поле",
+    "body": `<p>Событие <code>onchange</code> срабатывает, когда пользователь изменил значение в поле ввода и убрал фокус (нажал Enter или кликнул мимо).</p>
+    <div class="grid">
+      <div>
+        <div class="code-caption">Код расчёта факториала</div>
+        <pre><code>&lt;script&gt;
+function faktorial(n) {
+  let k = 1n;
+  for (let i = 1n; i &lt;= BigInt(n); i++) {
+    k = k * i;
+  }
+  return k;
+}
+
+function obrabotka() {
+  let n = Number(document.getElementById("num").value);
+  document.getElementById("otvet").value = faktorial(n);
+}
+&lt;/script&gt;
+
+Число: &lt;input id="num" onchange="obrabotka()" value="1"&gt;
+Факториал: &lt;input id="otvet" value="1"&gt;</code></pre>
+      </div>
+      <div>
+        <div class="code-caption">Живой пример (введите число от 0 до 25)</div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> faktorial.html</div>
+          <div class="browser-body">
+            <div style="margin-bottom:.6rem">Число: <input class="demo-input" id="demoFactIn" type="number" min="0" max="30" value="1" oninput="const v=parseInt(this.value,10); if(!isNaN(v)&amp;&amp;v&gt;=0&amp;&amp;v&lt;=30){let k=1n;for(let i=1n;i&lt;=BigInt(v);i++)k*=i;document.getElementById('demoFactOut').value=k.toString();}"></div>
+            <div>Факториал: <input class="demo-input" id="demoFactOut" type="text" value="1" readonly style="width:230px;background:#f5faff"></div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    "kind": "content",
+    "title": "Пример 6: скрытие и показ блока + координаты мыши",
+    "body": `<div class="grid">
+      <div>
+        <h3>Скрытый блок (style.display)</h3>
+        <pre><code>function toggleBlock() {
+  const x = document.getElementById("my");
+  x.style.display = x.style.display === "none"
+    ? "block"
+    : "none";
+}</code></pre>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Переключение видимости</div>
+          <div class="browser-body">
+            <button class="demo-btn" onclick="const el=document.getElementById('demoToggleDiv'); el.style.display = el.style.display==='none' ? 'block' : 'none'">Нажмите</button>
+            <div id="demoToggleDiv" style="margin-top:.6rem;padding:.6rem;background:#e4f2ff;border-radius:8px">Тут может быть любой контент</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Координаты мыши (event.pageX / pageY)</h3>
+        <pre><code>function mouseCoords(e) {
+  const x = e.pageX;
+  const y = e.pageY;
+  document.getElementById("coords").innerHTML =
+    "X : " + x + ", Y : " + y;
+}</code></pre>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span> Двигайте мышью ниже</div>
+          <div class="browser-body" style="background:#17324f;color:#fff;font-family:Consolas,monospace;min-height:64px;cursor:crosshair"
+               onmousemove="this.textContent='X : ' + event.offsetX + ', Y : ' + event.offsetY">
+            X : 0, Y : 0
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    "kind": "task",
+    "title": "🎯 Практическая работа: интерактивный калькулятор",
+    "body": `<p>Вам предстоит создать программу, которая будет выполнять операции над числами и не только!</p>
+    <p><strong>Задачи:</strong></p>
+    <ul>
+      <li>★ научиться выводить приветствие и результат через модальное окно <code>alert()</code>;</li>
+      <li>★ запрашивать данные у пользователя с помощью функции <code>prompt()</code>;</li>
+      <li>★ сохранять введённые значения в переменные (<code>let</code>);</li>
+      <li>★ преобразовывать строки в числа через <code>Number()</code>, чтобы избежать склеивания строк.</li>
+    </ul>
+    <div class="note">📌 <strong>Этап 1:</strong> на первом этапе наш калькулятор будет уметь складывать два числа, введённых пользователем.</div>
+    <p><strong>Дополнительно (этап 2 — работа с DOM и событиями):</strong> добавьте на страницу два поля <code>&lt;input&gt;</code>, кнопку «Сложить» и абзац для вывода суммы без всплывающих окон.</p>`,
+    "hint": `<pre><code>// Этап 1: калькулятор через prompt() и alert()
+alert("Добро пожаловать в калькулятор!");
+
+let firstInput = prompt("Введите первое число:");
+let secondInput = prompt("Введите второе число:");
+
+let num1 = Number(firstInput);
+let num2 = Number(secondInput);
+let sum = num1 + num2;
+
+alert("Результат сложения: " + sum);</code></pre>`
+  },
+  {
+    "kind": "title",
+    "title": "Отличная работа!",
+    "body": "Вы разобрали объекты браузера, обработку событий, работу с формами и диалоговые окна. Закрепите материал на практике!",
+    "tags": ["DOM и BOM", "События", "Формы", "alert / prompt / confirm", "Практика"]
+  }
+];
+
+const root = document.getElementById('slides');
+slides.forEach((s, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide';
+  let inner = '';
+  if (s.kind === 'title') {
+    inner = `<div class="slide-content"><h1>${s.title}</h1><div class="sub">${s.body}</div><div class="badges">${(s.tags || []).map(x => `<span class="badge-pill">${x}</span>`).join('')}</div><p style="text-align:center;margin-top:2rem">Используйте кнопки или клавиши ← → для перехода. Всего ${slides.length} слайдов.</p></div>`;
+  } else if (s.kind === 'task') {
+    inner = `<div class="slide-content"><h2>${s.title}</h2><div class="task-instructions">${s.body}</div><div class="answer-box" id="ans${i}"><strong>Подсказка и решение преподавателя:</strong>${s.hint || '<p>Разбейте задачу на этапы: сначала получите данные, преобразуйте их в числа через Number() и выведите результат.</p>'}</div><button class="answer-btn" data-answer="${i}">🔐 Показать подсказку</button></div>`;
+  } else {
+    inner = `<div class="slide-content"><h2>${s.title}</h2>${s.body}</div>`;
+  }
+  el.innerHTML = inner;
+  root.appendChild(el);
+});
+
+let index = 0;
+document.getElementById('total').textContent = slides.length;
+function update() {
+  root.style.transform = `translateX(${-index * 100}%)`;
+  document.getElementById('slideNum').value = index + 1;
+}
+function go(n) {
+  index = Math.max(0, Math.min(slides.length - 1, n));
+  update();
+}
+document.getElementById('next').onclick = () => go(index + 1);
+document.getElementById('prev').onclick = () => go(index - 1);
+document.getElementById('slideNum').addEventListener('change', e => go((parseInt(e.target.value, 10) || 1) - 1));
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(index + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(index - 1);
+});
+document.addEventListener('click', e => {
+  if (e.target.matches('[data-answer]')) {
+    const b = document.getElementById('ans' + e.target.dataset.answer);
+    b.classList.toggle('visible');
+    e.target.textContent = b.classList.contains('visible') ? 'Скрыть подсказку' : '🔐 Показать подсказку';
+  }
+});
+document.getElementById('allAnswers').onclick = () => {
+  document.querySelectorAll('.answer-box').forEach(x => x.classList.add('visible'));
+  document.querySelectorAll('[data-answer]').forEach(x => x.textContent = '✓ Подсказка открыта');
+};
+update();
+</script>
+</body>
+</html>
